@@ -1,6 +1,7 @@
 #include "Core.hpp"
 #include "TinyImageJM.hpp"
 #include "RGBPixelXY.hpp"
+#include "Timer.hpp"
 
 /* DS implementation notes:
  * 1: One of the lessons we learned in the first assignment is consistency in data structure usage.
@@ -15,18 +16,21 @@
  * We believe having an extra "Elem" class for every element adds complexity and may be confusing (like getElem()->getElem()
  * on list nodes, which is code we had on the first assignment), this does not impact modularity as, the Professor said
  * that if we need to store different types on a DS, we should copy the code and replace the types, which we have to do
- * anyway, intermediate class or not. It does not affect integrity either, as we can implement clone() directly,
- * although this depends on the object.
+ * anyway, intermediate class or not. It does not affect integrity either, as clone() can be called directly by the user,
+ * which has the advantage that the user knows whether modifications on the DS data will change the original data (which
+ * for most data structures in programming languages, it is the case)
  */
 
 Core::Core()
 {
     con = new ConsoleIO();
+    timer = new Timer();
 }
 
 Core::~Core()
 {
     delete con;
+    delete timer;
 }
 
 ListOfLists* Core::stage1_create_pixel_list(TinyImageJM* img)
@@ -88,11 +92,16 @@ Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
     {
         // Load to a single RGBPixel list for simplicity and insert to all data structures from the list to
         // avoid duplicating the same loop to insert into different data structures
+        // Reference: https://www.techiedelight.com/concatenate-integer-string-object-cpp/
+        timer->start();
         ListOfLists* DS_B = stage1_create_pixel_list(img);
-        con->printString("Stage 1: DS B (List of Lists) created\n");
+        con->printString("Stage 1: DS B (List of Lists) created in ");
+        con->printString(std::to_string(timer->stop()) + " us\n");
 
+        timer->start();
         DS_A = stage1_create_stack(DS_B);
-        con->printString("Stage 1: DS A (Stack) created\n");
+        con->printString("Stage 1: DS A (Stack) created in ");
+        con->printString(std::to_string(timer->stop()) + " us\n");
 
         *out_DS_B = DS_B; // return DS_B
     }
