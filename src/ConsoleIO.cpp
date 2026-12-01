@@ -21,3 +21,18 @@ std::string ConsoleIO::readString()
 
     return str;
 }
+
+int ConsoleIO::readInt()
+{
+    // https://www.learncpp.com/cpp-tutorial/stdcin-and-handling-invalid-input/
+    int read_int;
+    std::cin >> read_int;
+
+    if (std::cin.fail())
+    {
+        read_int = -1;
+        std::cin.clear();
+    }
+
+    return read_int;
+}

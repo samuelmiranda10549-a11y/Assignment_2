@@ -2,6 +2,7 @@
 #include "TinyImageJM.hpp"
 #include "RGBPixelXY.hpp"
 #include "Timer.hpp"
+#include "Menu.hpp"
 
 
 /* DS implementation notes:
@@ -112,6 +113,36 @@ Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
     return DS_A;
 }
 
+void Core::stage2(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
+{
+    Menu* m = new Menu();
+    int selection = -1; // Invalid is default (-1)
+
+    while (selection < 0 || selection > 4)
+    {
+        // Selection is invalid if negative
+        // (either not a number, or negative number provided) or not in the menu
+        m->showMenu();
+        selection = m->getSelection();
+    }
+
+    delete m;
+
+    switch (selection)
+    {
+        case 1: // Search (in all DS)
+            //stage2_search_all_ds();
+            break;
+        case 2: // Search in DS C
+            //stage2_search_c();
+            break;
+        case 3: // Other
+            // TODO
+            break;
+        // Exit does not need a case
+    }
+}
+
 void Core::cleanup(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
 {
     for (unsigned int row = 0; row < DS_B->length(); row++)
@@ -147,6 +178,8 @@ void Core::start()
 
         DS_A = stage1(img_name, &DS_B, &DS_C, &DS_D);
     }
+
+    stage2(DS_A, DS_B, DS_C, DS_D);
 
     cleanup(DS_A, DS_B, DS_C, DS_D);
 }

@@ -10,7 +10,11 @@ public:
     ~ConsoleIO();
 
     void printString(std::string str);
+
     std::string readString();
+
+    // Return -1 if failure
+    int readInt();
 };
 
 #endif // CONSOLEIO_HPP
