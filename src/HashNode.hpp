@@ -12,8 +12,7 @@ private:
     HashNode* next;
 
 public:
-    HashNode(RGBPixelXY* p, HashNode* n = nullptr);
-    ~HashNode();
+    HashNode(RGBPixelXY* p);
 
     RGBPixelXY* getPixel();
     HashNode* getNext();

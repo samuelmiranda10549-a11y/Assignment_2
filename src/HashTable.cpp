@@ -24,7 +24,8 @@ void HashTable::insert(RGBPixelXY* pixel)
     if (!member(pixel))
     {
         int bucket = h(pixel);
-        HashNode* newNode = new HashNode(pixel, A[bucket]);
+        HashNode* newNode = new HashNode(pixel);
+        newNode->setNext(A[bucket]);
         A[bucket] = newNode;
     }
 }
@@ -67,5 +68,20 @@ void HashTable::remove(RGBPixelXY* pixel)
         }
         previous = current;
         current = current->getNext();
+    }
+}
+
+void HashTable::makenull()
+{
+    for (int i=0; i<B; i++)
+    {
+        HashNode* current = A[i];
+        while (current != nullptr)
+        {
+            HashNode* tmp_next = current->getNext();
+            delete current;
+            current = tmp_next;
+        }
+        A[i] = nullptr;
     }
 }

@@ -3,6 +3,7 @@
 #include "RGBPixelXY.hpp"
 #include "Timer.hpp"
 
+
 /* DS implementation notes:
  * 1: One of the lessons we learned in the first assignment is consistency in data structure usage.
  * especially about whether a data structure should delete its elements, I argue no, since the user of a DS

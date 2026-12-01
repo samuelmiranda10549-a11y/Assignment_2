@@ -1,9 +1,9 @@
 #include "HashNode.hpp"
 
-HashNode::HashNode(RGBPixelXY* p, HashNode* n)
+HashNode::HashNode(RGBPixelXY* p)
 {
     pixel = p;
-    next = n;
+    next = nullptr;
 }
 
 
