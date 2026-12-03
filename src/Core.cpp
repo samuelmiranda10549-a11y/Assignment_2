@@ -77,40 +77,87 @@ Stack* Core::stage1_create_stack(ListOfLists* pixel_list)
     return s;
 }
 
-Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
-        List** out_DS_C, HashTable** out_DS_D)
+HashTable* Core::stage1_create_hash_table(ListOfLists* pixel_list)
 {
-    // stage2 needs all of the data structures returned (also for modularity)
-    // - The first return value is DS_A (the Stack), if nullptr, it signals failure
+    HashTable* ht = new HashTable();
+    //for to get the list by his index
+    for (unsigned int row_num = 0; row_num < pixel_list->length(); row_num++)
+    {
+        List* row_list = pixel_list->retrieve(row_num);
 
-    // The only way to return multiple values in C++ without a list is with a pointer parameter
-    // so the called function can set the value. List cannot be used because it's only valid for
-    // one data type.
-    // Source: https://www.geeksforgeeks.org/c/how-to-return-multiple-values-from-a-function-in-c-or-cpp/
+        for (unsigned int col_num = 0; col_num < row_list->length(); col_num++)
+        {
+            ht->insert(row_list->retrieve(col_num));
+        }
+    }
+
+    return ht;
+}
+
+ListOfHashTables* Core::stage1_create_list_of_hash_tables(ListOfLists* pixel_list)
+{
+    ListOfHashTables* list_of_ht = new ListOfHashTables();
+    //for to get the list by his index
+    for (unsigned int row_num = 0; row_num < pixel_list->length(); row_num++)
+    {
+        List* row_list = pixel_list->retrieve(row_num);
+        HashTable* ht = new HashTable();
+
+        for (unsigned int col_num = 0; col_num < row_list->length(); col_num++)
+        {
+            ht->insert(row_list->retrieve(col_num));
+        }
+
+        list_of_ht->insertRear(ht);
+    }
+
+    return list_of_ht;
+}
+
+bool Core::stage1(std::string img_name)
+{
     TinyImageJM* img = new TinyImageJM(img_name);
-    Stack* DS_A = nullptr;
 
     if (img->loadImageFromDisk())
     {
-        // Load to a single RGBPixel list for simplicity and insert to all data structures from the list to
-        // avoid duplicating the same loop to insert into different data structures
-        // Reference: https://www.techiedelight.com/concatenate-integer-string-object-cpp/
+        // Create DS B
         timer->start();
-        ListOfLists* DS_B = stage1_create_pixel_list(img);
+
+        DS_B = stage1_create_pixel_list(img);
+
         con->printString("Stage 1: DS B (List of Lists) created in ");
         con->printString(std::to_string(timer->stop()) + " us\n");
 
+        // Create DS A
         timer->start();
+
         DS_A = stage1_create_stack(DS_B);
+
         con->printString("Stage 1: DS A (Stack) created in ");
         con->printString(std::to_string(timer->stop()) + " us\n");
 
-        *out_DS_B = DS_B; // return DS_B
+        // Create DS C
+        timer->start();
+
+        DS_C = stage1_create_list_of_hash_tables(DS_B);
+
+        con->printString("Stage 1: DS C (List of Hash Tables) created in ");
+        con->printString(std::to_string(timer->stop()) + " us\n");
+
+        // Create DS D
+        timer->start();
+
+        DS_D = stage1_create_hash_table(DS_B);
+
+        con->printString("Stage 1: DS D (Hash Table) created in ");
+        con->printString(std::to_string(timer->stop()) + " us\n");
+
+        delete img;
+        return true;
     }
 
     delete img;
-
-    return DS_A;
+    return false;
 }
 
 void Core::stage2(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
