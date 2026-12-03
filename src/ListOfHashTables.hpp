@@ -18,7 +18,6 @@ public:
     bool isEmpty(); 
     HashTable* retrieve(ListOfHashTablesNode* p);
     unsigned int length();
-    bool isEmpty();
     void makenull();
 };
 

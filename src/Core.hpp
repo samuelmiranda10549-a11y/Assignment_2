@@ -3,6 +3,7 @@
 
 #include "ConsoleIO.hpp"
 #include "ListOfLists.hpp"
+#include "ListOfHashTables.hpp"
 #include "TinyImageJM.hpp"
 #include "Stack.hpp"
 #include "HashTable.hpp"
@@ -31,6 +32,7 @@ class Core
     bool stage1(std::string img_name);
     void stage2(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
 
+    void cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
     void cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
 
 public:

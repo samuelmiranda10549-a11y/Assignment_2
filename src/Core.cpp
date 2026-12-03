@@ -77,29 +77,14 @@ Stack* Core::stage1_create_stack(ListOfLists* pixel_list)
     return s;
 }
 
-HashTable* Core::stage1_create_hash_table(ListOfLists* pixel_list)
-{
-    HashTable* ht = new HashTable();
-    //for to get the list by his index
-    for (unsigned int row_num = 0; row_num < pixel_list->length(); row_num++)
-    {
-        List* row_list = pixel_list->retrieve(row_num);
-
-        for (unsigned int col_num = 0; col_num < row_list->length(); col_num++)
-        {
-            ht->insert(row_list->retrieve(col_num));
-        }
-    }
-
-    return ht;
-}
-
 ListOfHashTables* Core::stage1_create_list_of_hash_tables(ListOfLists* pixel_list)
 {
-    ListOfHashTables* list_of_ht = new ListOfHashTables();
-    //for to get the list by his index
+    ListOfHashTables* ht_list = new ListOfHashTables();
+
     for (unsigned int row_num = 0; row_num < pixel_list->length(); row_num++)
     {
+        // For every row, create a hashtable representing pixels in that row
+
         List* row_list = pixel_list->retrieve(row_num);
         HashTable* ht = new HashTable();
 
@@ -108,14 +93,22 @@ ListOfHashTables* Core::stage1_create_list_of_hash_tables(ListOfLists* pixel_lis
             ht->insert(row_list->retrieve(col_num));
         }
 
-        list_of_ht->insertRear(ht);
+        ht_list->insertRear(ht);
     }
 
-    return list_of_ht;
+    return ht_list;
 }
 
-bool Core::stage1(std::string img_name)
+Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
+        List** out_DS_C, HashTable** out_DS_D)
 {
+    // stage2 needs all of the data structures returned (also for modularity)
+    // - The first return value is DS_A (the Stack), if nullptr, it signals failure
+
+    // The only way to return multiple values in C++ without a list is with a pointer parameter
+    // so the called function can set the value. List cannot be used because it's only valid for
+    // one data type.
+    // Source: https://www.geeksforgeeks.org/c/how-to-return-multiple-values-from-a-function-in-c-or-cpp/
     TinyImageJM* img = new TinyImageJM(img_name);
 
     if (img->loadImageFromDisk())
@@ -136,31 +129,19 @@ bool Core::stage1(std::string img_name)
         con->printString("Stage 1: DS A (Stack) created in ");
         con->printString(std::to_string(timer->stop()) + " us\n");
 
-        // Create DS C
         timer->start();
-
-        DS_C = stage1_create_list_of_hash_tables(DS_B);
-
-        con->printString("Stage 1: DS C (List of Hash Tables) created in ");
+        ListOfHashTables* DS_C = stage1_create_list_of_hash_tables(DS_B);
+        con->printString("Stage 1: DS C (List of hash tables) created in ");
         con->printString(std::to_string(timer->stop()) + " us\n");
 
-        // Create DS D
-        timer->start();
-
-        DS_D = stage1_create_hash_table(DS_B);
-
-        con->printString("Stage 1: DS D (Hash Table) created in ");
-        con->printString(std::to_string(timer->stop()) + " us\n");
-
-        delete img;
-        return true;
+        *out_DS_B = DS_B; // return DS_B
     }
 
     delete img;
     return false;
 }
 
-void Core::stage2(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
+void Core::stage2(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D)
 {
     Menu* m = new Menu();
     int selection = -1; // Invalid is default (-1)
@@ -190,8 +171,10 @@ void Core::stage2(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
     }
 }
 
-void Core::cleanup(Stack* DS_A, ListOfLists* DS_B, List* DS_C, HashTable* DS_D)
+void Core::cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D)
 {
+    con->printString("Cleanup: freeing all memory...\n");
+
     for (unsigned int row = 0; row < DS_B->length(); row++)
     {
         List* row_list = DS_B->retrieve(row);
@@ -215,7 +198,7 @@ void Core::start()
     // According to requirements, program will ask again any invalid input
     Stack* DS_A = nullptr;
     ListOfLists* DS_B = nullptr;
-    List* DS_C = nullptr;
+    ListOfHashTables* DS_C = nullptr;
     HashTable* DS_D = nullptr;
 
     while (DS_A == nullptr)
