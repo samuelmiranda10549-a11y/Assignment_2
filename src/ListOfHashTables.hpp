@@ -8,14 +8,17 @@ class ListOfHashTables
 private:
     ListOfHashTablesNode* front;
     ListOfHashTablesNode* rear;
+    unsigned int var_length;
 
 public:
     ListOfHashTables();
     ~ListOfHashTables();
 
-    void insertRowRear(HashTable* table);
-    HashTable* retrieveTable(ListOfHashTablesNode* node);
-    int size();
+    void insertRear(HashTable* table);
+    HashTable* retrieve(unsigned int index);
+    unsigned int length();
+    bool isEmpty();
+    void makenull();
 };
 
 #endif // LISTOFHASHTABLES_HPP
