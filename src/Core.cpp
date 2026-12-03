@@ -187,6 +187,12 @@ void Core::cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashT
         delete row_list;
     }
 
+    for (unsigned int row = 0; row < DS_C->length(); row++)
+    {
+        HashTable* row_ht = DS_C->retrieve(row);
+        delete row_ht;
+    }
+
     delete DS_A;
     delete DS_B;
     delete DS_C;

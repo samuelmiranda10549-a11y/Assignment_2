@@ -8,7 +8,6 @@ ListOfHashTablesNode::ListOfHashTablesNode(HashTable* t)
 
 ListOfHashTablesNode::~ListOfHashTablesNode()
 {
-    delete table;
 }
 
 HashTable* ListOfHashTablesNode::getTable()
@@ -24,5 +23,4 @@ ListOfHashTablesNode* ListOfHashTablesNode::getNext()
 void ListOfHashTablesNode::setNext(ListOfHashTablesNode* n)
 {
     next = n;
-}   
-
+}

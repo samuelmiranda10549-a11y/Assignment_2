@@ -16,7 +16,7 @@ public:
 
     void insertRear(HashTable* table);
     bool isEmpty(); 
-    HashTable* retrieve(ListOfHashTablesNode* p);
+    HashTable* retrieve(unsigned int index);
     unsigned int length();
     void makenull();
 };
