@@ -27,12 +27,50 @@ Core::Core()
 {
     con = new ConsoleIO();
     timer = new Timer();
+
+    DS_A = nullptr;
+    DS_B = nullptr;
+    DS_C = nullptr;
+    DS_D = nullptr;
 }
 
 Core::~Core()
 {
     delete con;
     delete timer;
+
+    con->printString("Core: freeing all memory...\n");
+
+    if (DS_B != nullptr)
+    {
+        for (unsigned int row = 0; row < DS_B->length(); row++)
+        {
+            List* row_list = DS_B->retrieve(row);
+
+            for (unsigned int col = 0; col < row_list->length(); col++)
+            {
+                delete row_list->retrieve(col); // Delete RGBPixelXY
+            }
+
+            delete row_list;
+        }
+    }
+
+    if (DS_C != nullptr)
+    {
+        for (unsigned int row = 0; row < DS_C->length(); row++)
+        {
+            HashTable* row_ht = DS_C->retrieve(row);
+            delete row_ht;
+        }
+    }
+
+    // A nullptr check is not needed here
+    // Source: https://stackoverflow.com/questions/6731331/is-it-still-safe-to-delete-nullptr-in-c0x
+    delete DS_A;
+    delete DS_B;
+    delete DS_C;
+    delete DS_D;
 }
 
 ListOfLists* Core::stage1_create_pixel_list(TinyImageJM* img)
@@ -99,19 +137,13 @@ ListOfHashTables* Core::stage1_create_list_of_hash_tables(ListOfLists* pixel_lis
     return ht_list;
 }
 
-Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
-        List** out_DS_C, HashTable** out_DS_D)
+bool Core::stage1(std::string img_name)
 {
-    // stage2 needs all of the data structures returned (also for modularity)
-    // - The first return value is DS_A (the Stack), if nullptr, it signals failure
-
-    // The only way to return multiple values in C++ without a list is with a pointer parameter
-    // so the called function can set the value. List cannot be used because it's only valid for
-    // one data type.
-    // Source: https://www.geeksforgeeks.org/c/how-to-return-multiple-values-from-a-function-in-c-or-cpp/
     TinyImageJM* img = new TinyImageJM(img_name);
 
-    if (img->loadImageFromDisk())
+    bool success = img->loadImageFromDisk();
+    // This method only fails if image loading fails
+    if (success)
     {
         // Create DS B
         timer->start();
@@ -130,18 +162,17 @@ Stack* Core::stage1(std::string img_name, ListOfLists** out_DS_B,
         con->printString(std::to_string(timer->stop()) + " us\n");
 
         timer->start();
-        ListOfHashTables* DS_C = stage1_create_list_of_hash_tables(DS_B);
+        DS_C = stage1_create_list_of_hash_tables(DS_B);
         con->printString("Stage 1: DS C (List of hash tables) created in ");
         con->printString(std::to_string(timer->stop()) + " us\n");
-
-        *out_DS_B = DS_B; // return DS_B
     }
 
     delete img;
-    return false;
+    return success;
+}
 }
 
-void Core::stage2(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D)
+void Core::stage2()
 {
     Menu* m = new Menu();
     int selection = -1; // Invalid is default (-1)
@@ -171,51 +202,18 @@ void Core::stage2(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTa
     }
 }
 
-void Core::cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D)
-{
-    con->printString("Cleanup: freeing all memory...\n");
-
-    for (unsigned int row = 0; row < DS_B->length(); row++)
-    {
-        List* row_list = DS_B->retrieve(row);
-
-        for (unsigned int col = 0; col < row_list->length(); col++)
-        {
-            delete row_list->retrieve(col); // Delete RGBPixelXY
-        }
-
-        delete row_list;
-    }
-
-    for (unsigned int row = 0; row < DS_C->length(); row++)
-    {
-        HashTable* row_ht = DS_C->retrieve(row);
-        delete row_ht;
-    }
-
-    delete DS_A;
-    delete DS_B;
-    delete DS_C;
-    delete DS_D;
-}
-
 void Core::start()
 {
     // According to requirements, program will ask again any invalid input
-    Stack* DS_A = nullptr;
-    ListOfLists* DS_B = nullptr;
-    ListOfHashTables* DS_C = nullptr;
-    HashTable* DS_D = nullptr;
 
-    while (DS_A == nullptr)
+    bool success = false;
+    while (success == false)
     {
         con->printString("Enter image name: ");
         std::string img_name = con->readString();
 
-        DS_A = stage1(img_name, &DS_B, &DS_C, &DS_D);
+        success = stage1(img_name);
     }
 
-    stage2(DS_A, DS_B, DS_C, DS_D);
-
-    cleanup(DS_A, DS_B, DS_C, DS_D);
+    stage2();
 }

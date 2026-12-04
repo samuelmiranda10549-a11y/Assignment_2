@@ -30,10 +30,8 @@ class Core
     HashTable* stage1_create_hash_table(ListOfLists* pixel_list);
 
     bool stage1(std::string img_name);
-    void stage2(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
 
-    void cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
-    void cleanup(Stack* DS_A, ListOfLists* DS_B, ListOfHashTables* DS_C, HashTable* DS_D);
+    void stage2();
 
 public:
     Core();
