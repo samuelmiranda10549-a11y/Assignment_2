@@ -170,6 +170,61 @@ bool Core::stage1(std::string img_name)
     delete img;
     return success;
 }
+
+unsigned int Core::ask_integer(std::string ask_prompt)
+{
+    /* TODO: This method likely does not belong in Core. Should we move
+     * this method to ConsoleIO? or create another class (since ConsoleIO mainly
+     * encapsulates the standard library cin/cout functions)
+     */
+    int input = -1;
+
+    while (input == -1)
+    {
+        con->printString(ask_prompt);
+        input = con->readInt();
+    }
+
+    return input;
+}
+
+void Core::stage2_search_c()
+{
+    unsigned int R = ask_integer("Enter R: ");
+    unsigned int G = ask_integer("Enter G: ");
+    unsigned int B = ask_integer("Enter B: ");
+
+    unsigned int search_sum = R + G + B;
+
+    List* matching_pixels = new List();
+    for (unsigned int ht_num = 0; ht_num < DS_C->length(); ht_num++)
+    {
+        HashTable* row_ht = DS_C->retrieve(ht_num);
+        List* matching_row = row_ht->findAll(search_sum);
+
+        for (unsigned int i = 0; i < matching_row->length(); i++)
+        {
+            // TODO: Move to List object (insert all elements of a list
+            // to the end of another list
+            matching_pixels->insertRear(matching_row->retrieve(i));
+        }
+    }
+
+    // Testing code, remove in future
+    for (unsigned int i = 0; i < matching_pixels->length(); i++)
+    {
+        RGBPixelXY* pixel = matching_pixels->retrieve(i);
+        if (pixel->getR() + pixel->getG() + pixel->getB() != search_sum)
+        {
+            con->printString("Stage 2: DS search C unexpected non-matching pixel\n");
+        }
+        else
+        {
+            con->printString("Stage 2: DS search C pass\n");
+        }
+    }
+
+    delete matching_pixels;
 }
 
 void Core::stage2()
@@ -193,7 +248,7 @@ void Core::stage2()
             //stage2_search_all_ds();
             break;
         case 2: // Search in DS C
-            //stage2_search_c();
+            stage2_search_c();
             break;
         case 3: // Other
             // TODO

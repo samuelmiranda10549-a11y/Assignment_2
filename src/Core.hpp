@@ -31,6 +31,8 @@ class Core
 
     bool stage1(std::string img_name);
 
+    unsigned int ask_integer(std::string ask_prompt);
+    void stage2_search_c();
     void stage2();
 
 public:

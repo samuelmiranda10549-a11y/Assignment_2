@@ -2,6 +2,7 @@
 #define HASHTABLE_HPP
 
 #include "HashNode.hpp"
+#include "List.hpp"
 
 class HashTable
 {
@@ -25,6 +26,7 @@ public:
     void makenull();
     void insert(RGBPixelXY* pixel);
     bool member(RGBPixelXY* pixel);
+    List* findAll(unsigned int key);
     void remove(RGBPixelXY* pixel);
 };
 

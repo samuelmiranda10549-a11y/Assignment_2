@@ -56,6 +56,31 @@ bool HashTable::member(RGBPixelXY* pixel)
     return is_member;
 }
 
+List* HashTable::findAll(unsigned int key)
+{
+    /* For stage2 search options (both search in hashtable),
+     * it is likely no coincidence that the criteria to search for is the sum
+     * of the color components, same as the hash. The modulus means that pixels
+     * with the same R,G,B sum will be placed in the same bucket.
+     * This method creates a list will all of those elements.
+     * The BlackBoard presentation does not include this method (nor similar) in the ADT
+     *
+     * The parameter may be called "key" as the modulus has not been calculated.
+     * Reference: https://en.wikipedia.org/wiki/Hash_table
+     */
+     unsigned int bucket = key % B;
+     List* matching_elements = new List();
+
+     HashNode* curr = A[bucket];
+     while (curr != nullptr)
+     {
+         matching_elements->insertRear(curr->getPixel());
+         curr = curr->getNext();
+     }
+
+     return matching_elements;
+}
+
 void HashTable::remove(RGBPixelXY* pixel)
 {
     int bucket = h(pixel);
